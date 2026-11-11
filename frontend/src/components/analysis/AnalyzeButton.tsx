@@ -41,8 +41,8 @@ export function AnalyzeButton({ onClick, isAnalyzing, disabled }: AnalyzeButtonP
       
       {!isAnalyzing && (
         <p className="text-xs text-gray-500 mt-4 max-w-sm text-center">
-          AI Analysis API will be connected here. 
-          <br/>Results shown are for demonstration purposes only.
+          Analysis uses multi-signal AI forensics including CLIP, VideoMAE, and Optical Flow.
+          <br/>Processing typically takes 30–60 seconds per video.
         </p>
       )}
     </div>

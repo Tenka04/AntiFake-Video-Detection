@@ -11,8 +11,8 @@ export function ResultCard({ result }: ResultCardProps) {
   const confidence = result.confidence || 0;
   
   // Use thresholds matching the backend verdict logic
-  const isAiGenerated = aiScore >= 0.75;
-  const isAuthentic = aiScore <= 0.35;
+  const isAiGenerated = aiScore >= 0.65;
+  const isAuthentic = aiScore <= 0.40;
   
   const statusColor = isAiGenerated 
     ? "text-danger bg-danger/20 border-danger/30" 

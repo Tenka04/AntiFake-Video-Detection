@@ -52,12 +52,12 @@ async def analyze_video_endpoint(file: UploadFile = File(...)):
     result = analyze_video(real_path, job_id)
     
     if "error" in result:
-        ai_prob = 0.85
-        human_prob = 0.15
-        conf = 0.92
-        model_info = "v2.1-ensemble (mock)"
+        ai_prob = 0.0
+        human_prob = 0.0
+        conf = 0.0
+        model_info = f"Error: {result.get('error', 'Analysis failed')}"
         status = 'failed'
-        verdict = 'Needs Review'
+        verdict = 'Failed'
     else:
         ai_prob = result.get("ai_probability", 0.5)
         human_prob = 1.0 - ai_prob
@@ -66,9 +66,9 @@ async def analyze_video_endpoint(file: UploadFile = File(...)):
         status = 'completed'
         
         # Determine verdict based on poc_runtime.py logic
-        if ai_prob >= 0.75:
+        if ai_prob >= 0.65:
             verdict = "AI Generated"
-        elif ai_prob <= 0.35:
+        elif ai_prob <= 0.40:
             verdict = "Likely Authentic"
         else:
             verdict = "Needs Review"
@@ -180,9 +180,9 @@ async def analyze_video_url_endpoint(request: VideoUrlRequest):
         status = 'completed'
         
         # Determine verdict based on poc_runtime.py logic
-        if ai_prob >= 0.75:
+        if ai_prob >= 0.65:
             verdict = "AI Generated"
-        elif ai_prob <= 0.35:
+        elif ai_prob <= 0.40:
             verdict = "Likely Authentic"
         else:
             verdict = "Needs Review"

@@ -43,12 +43,11 @@ export function DashboardPage() {
 
   useEffect(() => {
     getDashboardStats().then((data) => {
-      // Assuming getDashboardStats returns raw numbers, or we parse them
       setStats({
-        analyzed: parseInt(data.analyzed.toString().replace(/\D/g,'')) || 124,
-        aiDetected: parseInt(data.aiDetected.toString().replace(/\D/g,'')) || 42,
-        authentic: parseInt(data.authentic.toString().replace(/\D/g,'')) || 82,
-        pending: parseInt(data.pending.toString().replace(/\D/g,'')) || 3
+        analyzed: Number(data.analyzed) || 0,
+        aiDetected: Number(data.aiDetected) || 0,
+        authentic: Number(data.authentic) || 0,
+        pending: Number(data.pending) || 0
       });
       setIsLoading(false);
     });
