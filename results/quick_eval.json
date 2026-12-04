@@ -1,0 +1,124 @@
+{
+  "meta": {
+    "git_commit": "4f3494d7e2678be3f3968e95d3cf5f67c52c0b93",
+    "seed": 42,
+    "timestamp_utc": "2026-12-04T20:19:37.417256Z",
+    "data_dir": "E:\\datasets\\antifake\\raw\\genbuster_bench\\GenBuster-Bench",
+    "total_elapsed_seconds": 363.03,
+    "completed": true,
+    "generator_counts_manifest": {
+      "id:real": 25,
+      "wild:wan2.6": 2,
+      "wild:kling2.6": 2,
+      "wild:seedance1.5_pro": 1,
+      "wild:gen4.5": 1,
+      "wild:pixverse_v5": 1,
+      "wild:hailuo2.3": 1,
+      "wild:seedance2.0": 1,
+      "wild:sora2": 1,
+      "wild:veo3.1": 1,
+      "wild:kling2.5_turbo": 1,
+      "wild:wan2.5": 1,
+      "ood:kling": 1,
+      "ood:wanx": 1,
+      "ood:jimeng": 1,
+      "ood:luma": 1,
+      "ood:sora": 1,
+      "ood:vidu": 1,
+      "ood:gen3": 1,
+      "ood:pika": 1,
+      "id:cogvideox": 1,
+      "id:ltxvideo": 1,
+      "id:easyanimate": 1,
+      "id:hunyuanvideo": 1
+    }
+  },
+  "summary": {
+    "n_total": 50,
+    "n_errors": 0,
+    "n_real": 25,
+    "n_fake": 25,
+    "roc_auc": {
+      "auc": 0.5392,
+      "ci_low": 0.3727,
+      "ci_high": 0.7056
+    },
+    "shipped_threshold": 0.65,
+    "accuracy_at_shipped_threshold": 0.56,
+    "real_fpr_at_shipped_threshold": 0.76,
+    "ai_tpr_at_shipped_threshold": 0.88,
+    "confusion_matrix_at_0_65": {
+      "tp": 22,
+      "fp": 19,
+      "tn": 6,
+      "fn": 3
+    },
+    "three_way_breakdown": {
+      "real_likely_authentic_le_0_40": 3,
+      "real_inconclusive_0_40_to_0_65": 3,
+      "real_flagged_ai_ge_0_65": 19,
+      "fake_likely_authentic_le_0_40": 2,
+      "fake_inconclusive_0_40_to_0_65": 1,
+      "fake_flagged_ai_ge_0_65": 22
+    },
+    "per_detector_auc": {
+      "clip": {
+        "auc": 0.6048,
+        "ci_low": 0.448,
+        "ci_high": 0.7632
+      },
+      "visual": {
+        "auc": 0.56,
+        "ci_low": 0.3792,
+        "ci_high": 0.7216
+      },
+      "temporal": {
+        "auc": 0.54,
+        "ci_low": 0.46,
+        "ci_high": 0.62
+      },
+      "frequency": {
+        "auc": 0.5,
+        "ci_low": 0.5,
+        "ci_high": 0.5
+      },
+      "noise": {
+        "auc": 0.54,
+        "ci_low": 0.5,
+        "ci_high": 0.6
+      },
+      "opticalflow": {
+        "auc": 0.5864,
+        "ci_low": 0.44,
+        "ci_high": 0.736
+      },
+      "compression": {
+        "auc": 0.4,
+        "ci_low": 0.3,
+        "ci_high": 0.5
+      }
+    },
+    "per_track_fake": {
+      "id": {
+        "n_fake": 4,
+        "ai_tpr_at_0_65": 1.0,
+        "mean_score": 0.7811
+      },
+      "ood": {
+        "n_fake": 8,
+        "ai_tpr_at_0_65": 1.0,
+        "mean_score": 0.747
+      },
+      "wild": {
+        "n_fake": 13,
+        "ai_tpr_at_0_65": 0.7692,
+        "mean_score": 0.6634
+      }
+    },
+    "optimistic_tuned_on_test": {
+      "threshold": 0.7067,
+      "accuracy": 0.6,
+      "note": "optimistic, tuned on test \u2014 NOT for reporting system accuracy"
+    }
+  }
+}

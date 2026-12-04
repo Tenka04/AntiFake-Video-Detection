@@ -25,6 +25,7 @@ video_path/
 comprehensive_plan.md
 uploads/
 data/
+results/*.log
 backend/app/video_history.db
 *.db
 *.sqlite
