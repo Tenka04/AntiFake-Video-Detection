@@ -24,3 +24,17 @@ venv/
 video_path/
 comprehensive_plan.md
 uploads/
+data/
+backend/app/video_history.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Model weights & checkpoints
+backend/models/
+model/weights/*.onnx
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.bin
