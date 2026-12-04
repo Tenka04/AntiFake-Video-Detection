@@ -33,6 +33,53 @@ def analyze_video(video_path: str, job_id: str):
     return _analyze_via_grpc(host, video_path, job_id)
 
 
+def _normalize_result(raw: dict, job_id: str) -> dict:
+    """Normalize poc_runtime/Gradio dict schema and gRPC list schema into one canonical response."""
+    if not isinstance(raw, dict):
+        return {"error": f"Unexpected response type: {type(raw).__name__}"}
+    if "error" in raw and raw["error"]:
+        return {"error": str(raw["error"])}
+
+    summary = raw.get("summary")
+    if isinstance(summary, str) and summary.startswith("Analysis failed:") and not raw.get("detectors"):
+        return {"error": summary}
+
+    if "ai_probability" in raw:
+        ai_probability = float(raw["ai_probability"])
+    elif "score" in raw:
+        ai_probability = float(raw["score"])
+    else:
+        return {"error": "Model response missing ai_probability/score"}
+
+    if "confidence" not in raw:
+        return {"error": "Model response missing confidence"}
+    confidence = float(raw["confidence"])
+
+    raw_detectors = raw.get("detectors")
+    detectors_list = []
+    if isinstance(raw_detectors, dict):
+        for key, item in raw_detectors.items():
+            details = item.get("details", {}) if isinstance(item, dict) else {}
+            detectors_list.append(
+                {
+                    "name": str(key).upper(),
+                    "ai_score": float(item["score"]),
+                    "confidence": float(item["confidence"]),
+                    "reason": str(details.get("reason", "")),
+                }
+            )
+    elif isinstance(raw_detectors, list):
+        detectors_list = raw_detectors
+
+    return {
+        "job_id": raw.get("job_id", job_id),
+        "ai_probability": ai_probability,
+        "confidence": confidence,
+        "summary": summary or "Analysis complete.",
+        "detectors": detectors_list,
+    }
+
+
 def _analyze_via_gradio(space_url: str, video_path: str, job_id: str):
     """
     Call the Gradio-based ML server on Hugging Face Spaces.
@@ -46,20 +93,17 @@ def _analyze_via_gradio(space_url: str, video_path: str, job_id: str):
         logging.info(f"[Gradio] Connecting to HF Space: {space_url}")
         client = Client(space_url)
 
-        # Gradio's predict() uploads the file and calls the process_video function
+        # Gradio's predict() uploads the file and calls process_video
         result = client.predict(
-            video=handle_file(video_path),
+            handle_file(video_path),
             api_name="/predict",
         )
 
-        # result is already a dict (Gradio JSON output)
-        if isinstance(result, dict):
-            return result
-        elif isinstance(result, str):
+        if isinstance(result, str):
             import json
-            return json.loads(result)
-        else:
-            return {"error": f"Unexpected response type: {type(result)}"}
+            result = json.loads(result)
+
+        return _normalize_result(result, job_id)
 
     except ImportError:
         logging.error("gradio_client not installed. Run: pip install gradio_client")
@@ -82,7 +126,7 @@ def _analyze_via_grpc(host: str, video_path: str, job_id: str):
             video_path=video_path,
             job_id=job_id
         ))
-        return {
+        return _normalize_result({
             "job_id": response.job_id,
             "ai_probability": response.ai_probability,
             "confidence": response.confidence,
@@ -95,7 +139,7 @@ def _analyze_via_grpc(host: str, video_path: str, job_id: str):
                     "reason": d.reason
                 } for d in response.detectors
             ]
-        }
+        }, job_id)
     except grpc.RpcError as e:
         logging.error(f"gRPC call failed: {e}")
         return {"error": str(e)}

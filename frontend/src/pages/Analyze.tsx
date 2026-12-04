@@ -19,23 +19,27 @@ export function AnalyzePage() {
   
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleFileSelect = (file: File) => {
     setSelectedFile(file);
     setVideoUrl('');
     setResult(null);
+    setErrorMessage(null);
   };
 
   const handleUrlSubmit = (url: string) => {
     setVideoUrl(url);
     setSelectedFile(null);
     setResult(null);
+    setErrorMessage(null);
   };
 
   const handleRemoveVideo = () => {
     setSelectedFile(null);
     setVideoUrl('');
     setResult(null);
+    setErrorMessage(null);
   };
 
   const handleAnalyze = async () => {
@@ -43,6 +47,7 @@ export function AnalyzePage() {
     
     setIsAnalyzing(true);
     setResult(null);
+    setErrorMessage(null);
     
     try {
       let analysisResult;
@@ -54,7 +59,7 @@ export function AnalyzePage() {
       setResult(analysisResult);
     } catch (error) {
       console.error("Analysis failed", error);
-      // TODO: Show error toast
+      setErrorMessage(error instanceof Error ? error.message : 'Analysis failed.');
     } finally {
       setIsAnalyzing(false);
     }
@@ -145,6 +150,12 @@ export function AnalyzePage() {
           isAnalyzing={isAnalyzing} 
           disabled={!hasVideo} 
         />
+      )}
+
+      {errorMessage && (
+        <div role="alert" className="p-4 rounded-2xl border border-danger/30 bg-danger/10 text-danger text-sm font-medium text-center">
+          {errorMessage}
+        </div>
       )}
 
       {/* Results Section */}

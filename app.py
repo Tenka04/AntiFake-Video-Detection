@@ -59,10 +59,7 @@ def process_video(video_file: str) -> dict:
         logger.exception("[Gradio] Analysis failed")
 
         return {
-            "score": 0.0,
-            "confidence": 0.0,
             "summary": f"Analysis failed: {str(exc)}",
-            "detectors": {},
             "error": str(exc),
         }
 

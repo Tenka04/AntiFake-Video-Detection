@@ -48,33 +48,54 @@ async def analyze_video_endpoint(file: UploadFile = File(...)):
     # Add to history as processing
     database.add_history(job_id, file.filename, date_str, status='processing')
     
-    # Try calling the gRPC service
+    # Try calling the inference service
     result = analyze_video(real_path, job_id)
-    
-    if "error" in result:
-        ai_prob = 0.0
-        human_prob = 0.0
-        conf = 0.0
-        model_info = f"Error: {result.get('error', 'Analysis failed')}"
-        status = 'failed'
-        verdict = 'Failed'
-    else:
-        ai_prob = result.get("ai_probability", 0.5)
-        human_prob = 1.0 - ai_prob
-        conf = result.get("confidence", 0.9)
-        model_info = result.get("summary", "gRPC Model")
-        status = 'completed'
-        
-        # Determine verdict based on poc_runtime.py logic
-        if ai_prob >= 0.65:
-            verdict = "AI Generated"
-        elif ai_prob <= 0.40:
-            verdict = "Likely Authentic"
-        else:
-            verdict = "Needs Review"
-
     processing_time = time.time() - start_time
-    
+
+    if "error" in result:
+        error_msg = str(result.get("error") or "Analysis failed")
+        database.update_history(job_id, status='failed', result='Failed', confidence=0.0)
+        raise HTTPException(status_code=502, detail=error_msg)
+
+    if "ai_probability" in result:
+        ai_prob = float(result["ai_probability"])
+    elif "score" in result:
+        ai_prob = float(result["score"])
+    else:
+        database.update_history(job_id, status='failed', result='Failed', confidence=0.0)
+        raise HTTPException(status_code=502, detail="Inference response missing ai_probability/score")
+
+    if "confidence" not in result:
+        database.update_history(job_id, status='failed', result='Failed', confidence=0.0)
+        raise HTTPException(status_code=502, detail="Inference response missing confidence")
+
+    human_prob = 1.0 - ai_prob
+    conf = float(result["confidence"])
+    model_info = result.get("summary", "AntiFake Ensemble")
+    status = 'completed'
+
+    raw_detectors = result.get("detectors")
+    if isinstance(raw_detectors, dict):
+        detectors = [
+            {
+                "name": str(k).upper(),
+                "ai_score": float(v["score"]),
+                "confidence": float(v["confidence"]),
+                "reason": str((v.get("details") or {}).get("reason", "")),
+            }
+            for k, v in raw_detectors.items()
+        ]
+    else:
+        detectors = raw_detectors
+
+    # Determine verdict based on poc_runtime.py logic
+    if ai_prob >= 0.65:
+        verdict = "AI Generated"
+    elif ai_prob <= 0.40:
+        verdict = "Likely Authentic"
+    else:
+        verdict = "Needs Review"
+
     # Update history in database
     database.update_history(job_id, status=status, result=verdict, confidence=conf)
 
@@ -84,10 +105,11 @@ async def analyze_video_endpoint(file: UploadFile = File(...)):
         "ai_probability": ai_prob,
         "human_probability": human_prob,
         "confidence": conf,
+        "verdict": verdict,
         "processing_time": round(processing_time, 1),
         "model_info": model_info,
-        "summary": result.get("summary") if not "error" in result else None,
-        "detectors": result.get("detectors") if not "error" in result else None,
+        "summary": result.get("summary"),
+        "detectors": detectors,
         "timestamp": date_str
     }
 
@@ -149,46 +171,58 @@ async def analyze_video_url_endpoint(request: VideoUrlRequest):
         
     except Exception as e:
         print(f"[URL] Download FAILED: {e}")
-        return {
-            "id": job_id,
-            "status": "failed",
-            "ai_probability": 0.0,
-            "human_probability": 0.0,
-            "confidence": 0.0,
-            "processing_time": 0.0,
-            "model_info": f"Download failed: {str(e)}",
-            "timestamp": date_str
-        }
+        raise HTTPException(status_code=502, detail=f"Download failed: {str(e)}")
 
     database.add_history(job_id, request.url, date_str, status='processing')
     
-    # Try calling the gRPC service
+    # Try calling the inference service
     result = analyze_video(real_path, job_id)
-    
-    if "error" in result:
-        ai_prob = 0.85
-        human_prob = 0.15
-        conf = 0.92
-        model_info = "v2.1-ensemble (mock)"
-        status = 'failed'
-        verdict = 'Needs Review'
-    else:
-        ai_prob = result.get("ai_probability", 0.5)
-        human_prob = 1.0 - ai_prob
-        conf = result.get("confidence", 0.9)
-        model_info = result.get("summary", "gRPC Model")
-        status = 'completed'
-        
-        # Determine verdict based on poc_runtime.py logic
-        if ai_prob >= 0.65:
-            verdict = "AI Generated"
-        elif ai_prob <= 0.40:
-            verdict = "Likely Authentic"
-        else:
-            verdict = "Needs Review"
-
     processing_time = time.time() - start_time
-    
+
+    if "error" in result:
+        error_msg = str(result.get("error") or "Analysis failed")
+        database.update_history(job_id, status='failed', result='Failed', confidence=0.0)
+        raise HTTPException(status_code=502, detail=error_msg)
+
+    if "ai_probability" in result:
+        ai_prob = float(result["ai_probability"])
+    elif "score" in result:
+        ai_prob = float(result["score"])
+    else:
+        database.update_history(job_id, status='failed', result='Failed', confidence=0.0)
+        raise HTTPException(status_code=502, detail="Inference response missing ai_probability/score")
+
+    if "confidence" not in result:
+        database.update_history(job_id, status='failed', result='Failed', confidence=0.0)
+        raise HTTPException(status_code=502, detail="Inference response missing confidence")
+
+    human_prob = 1.0 - ai_prob
+    conf = float(result["confidence"])
+    model_info = result.get("summary", "AntiFake Ensemble")
+    status = 'completed'
+
+    raw_detectors = result.get("detectors")
+    if isinstance(raw_detectors, dict):
+        detectors = [
+            {
+                "name": str(k).upper(),
+                "ai_score": float(v["score"]),
+                "confidence": float(v["confidence"]),
+                "reason": str((v.get("details") or {}).get("reason", "")),
+            }
+            for k, v in raw_detectors.items()
+        ]
+    else:
+        detectors = raw_detectors
+
+    # Determine verdict based on poc_runtime.py logic
+    if ai_prob >= 0.65:
+        verdict = "AI Generated"
+    elif ai_prob <= 0.40:
+        verdict = "Likely Authentic"
+    else:
+        verdict = "Needs Review"
+
     # Update history in database
     database.update_history(job_id, status=status, result=verdict, confidence=conf)
 
@@ -198,10 +232,11 @@ async def analyze_video_url_endpoint(request: VideoUrlRequest):
         "ai_probability": ai_prob,
         "human_probability": human_prob,
         "confidence": conf,
+        "verdict": verdict,
         "processing_time": round(processing_time, 1),
         "model_info": model_info,
-        "summary": result.get("summary") if not "error" in result else None,
-        "detectors": result.get("detectors") if not "error" in result else None,
+        "summary": result.get("summary"),
+        "detectors": detectors,
         "timestamp": date_str
     }
 

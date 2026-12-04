@@ -40,13 +40,7 @@ class VideoDetectorServicer(video_detector_pb2_grpc.VideoDetectorServiceServicer
             )
         except Exception as e:
             logging.error(f"Error during analysis: {e}")
-            return video_detector_pb2.AnalyzeResponse(
-                job_id=request.job_id,
-                ai_probability=0.0,
-                confidence=0.0,
-                summary=f"Analysis failed: {str(e)}",
-                detectors=[]
-            )
+            context.abort(grpc.StatusCode.INTERNAL, f"Analysis failed: {str(e)}")
 
 def serve():
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))

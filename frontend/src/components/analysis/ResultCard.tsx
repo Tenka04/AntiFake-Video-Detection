@@ -7,8 +7,21 @@ interface ResultCardProps {
 }
 
 export function ResultCard({ result }: ResultCardProps) {
-  const aiScore = result.ai_probability || 0;
-  const confidence = result.confidence || 0;
+  const rawAny = result as AnalysisResult & { score?: number; detectors?: unknown };
+  const aiScore = rawAny.ai_probability ?? rawAny.score ?? 0;
+  const confidence = result.confidence ?? 0;
+  const normalizedDetectors = Array.isArray(rawAny.detectors)
+    ? rawAny.detectors
+    : rawAny.detectors && typeof rawAny.detectors === 'object'
+      ? Object.entries(rawAny.detectors as Record<string, { score?: number; ai_score?: number; confidence?: number; reason?: string; details?: { reason?: string } }>).map(
+          ([key, val]) => ({
+            name: key.toUpperCase(),
+            ai_score: val.ai_score ?? val.score ?? 0,
+            confidence: val.confidence ?? 0,
+            reason: val.reason ?? val.details?.reason ?? '',
+          })
+        )
+      : [];
   
   // Use thresholds matching the backend verdict logic
   const isAiGenerated = aiScore >= 0.65;
@@ -127,9 +140,9 @@ export function ResultCard({ result }: ResultCardProps) {
           <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Forensic Evidence Breakdown</h3>
           
           <div className="bg-slate-100/60 dark:bg-black/30 rounded-2xl border border-slate-200/80 dark:border-white/5 overflow-hidden flex-1">
-            {result.detectors && result.detectors.length > 0 ? (
+            {normalizedDetectors.length > 0 ? (
               <div className="divide-y divide-slate-200/80 dark:divide-white/5 max-h-[300px] overflow-y-auto custom-scrollbar">
-                {result.detectors.map((detector, idx) => (
+                {normalizedDetectors.map((detector, idx) => (
                   <div key={idx} className="p-4 hover:bg-white/80 dark:hover:bg-white/[0.02] transition-colors">
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">

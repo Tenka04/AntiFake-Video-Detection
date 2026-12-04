@@ -31,6 +31,28 @@ export interface VideoHistoryItem {
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
 
+async function parseApiResponse(response: Response): Promise<AnalysisResult> {
+  if (!response.ok) {
+    let message = `Error: ${response.status} ${response.statusText}`;
+    try {
+      const errBody = await response.json();
+      if (errBody && typeof errBody.detail === 'string') {
+        message = errBody.detail;
+      } else if (errBody && typeof errBody.error === 'string') {
+        message = errBody.error;
+      }
+    } catch {
+      // fall back to HTTP status message
+    }
+    throw new Error(message);
+  }
+  const data: AnalysisResult = await response.json();
+  if (data.status === 'failed') {
+    throw new Error(data.model_info || 'Video analysis failed.');
+  }
+  return data;
+}
+
 /**
  * Uploads a video file for analysis.
  */
@@ -45,11 +67,7 @@ export async function analyzeVideoFile(file: File): Promise<AnalysisResult> {
     body: formData,
   });
 
-  if (!response.ok) {
-    throw new Error(`Error: ${response.statusText}`);
-  }
-
-  return response.json();
+  return parseApiResponse(response);
 }
 
 /**
@@ -66,11 +84,7 @@ export async function analyzeVideoUrl(url: string): Promise<AnalysisResult> {
     body: JSON.stringify({ url }),
   });
 
-  if (!response.ok) {
-    throw new Error(`Error: ${response.statusText}`);
-  }
-
-  return response.json();
+  return parseApiResponse(response);
 }
 
 /**

@@ -13,7 +13,7 @@ Usage (HF Spaces Dockerfile CMD):
     CMD ["python", "-m", "model.http_server"]
 """
 
-from fastapi import FastAPI, UploadFile, File, Form
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 import tempfile
@@ -66,12 +66,7 @@ async def analyze_endpoint(
         return results
     except Exception as e:
         logging.error(f"[HTTP] Analysis failed for job {job_id}: {e}")
-        return {
-            "score": 0.0,
-            "confidence": 0.0,
-            "summary": f"Analysis failed: {str(e)}",
-            "detectors": {},
-        }
+        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
     finally:
         # Always clean up the temp file
         if os.path.exists(tmp_path):
