@@ -64,11 +64,11 @@ export function ResultCard({ result }: ResultCardProps) {
             Analysis Results
             <span className={cn("px-3 py-1 text-xs rounded-full border flex items-center gap-1 font-medium", statusColor)}>
               {isAiGenerated ? (
-                <><AlertTriangle className="w-3 h-3" /> AI Generated</>
+                <><AlertTriangle className="w-3 h-3" /> AI-like signals high</>
               ) : isAuthentic ? (
-                <><CheckCircle className="w-3 h-3" /> Likely Authentic</>
+                <><CheckCircle className="w-3 h-3" /> AI-like signals low</>
               ) : (
-                <><Search className="w-3 h-3" /> Needs Manual Review</>
+                <><Search className="w-3 h-3" /> Inconclusive / Mixed signals</>
               )}
             </span>
           </h2>
@@ -130,8 +130,8 @@ export function ResultCard({ result }: ResultCardProps) {
           </div>
           
           <div className="w-full flex justify-between mt-8 text-xs font-medium text-slate-500 dark:text-gray-500 px-4">
-            <span className="flex flex-col items-center gap-1"><span className="w-2 h-2 rounded-full bg-success"></span>Human</span>
-            <span className="flex flex-col items-center gap-1"><span className="w-2 h-2 rounded-full bg-danger"></span>AI Generated</span>
+            <span className="flex flex-col items-center gap-1"><span className="w-2 h-2 rounded-full bg-success"></span>AI-like signals low</span>
+            <span className="flex flex-col items-center gap-1"><span className="w-2 h-2 rounded-full bg-danger"></span>AI-like signals high</span>
           </div>
         </div>
 
