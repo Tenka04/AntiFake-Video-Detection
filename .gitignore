@@ -33,7 +33,8 @@ backend/app/video_history.db
 
 # Model weights & checkpoints
 backend/models/
-model/weights/*.onnx
+model/weights/
+*.onnx
 *.pt
 *.pth
 *.safetensors
